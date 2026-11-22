@@ -5,11 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Aprendiz;
 use App\Http\Requests\StoreUpdateAprendizRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class AprendizController extends Controller
 {
+    /**
+     * Listar aprendices con búsqueda y paginación.
+     */
     public function index(Request $request)
     {
+        Gate::authorize('viewAny', Aprendiz::class);
+
         $buscar = $request->query('buscar');
 
         $aprendices = Aprendiz::query()
@@ -23,18 +29,31 @@ class AprendizController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('aprendices.index', compact('aprendices', 'buscar'));
+        return view(
+            'aprendices.index',
+            compact('aprendices', 'buscar')
+        );
     }
 
+    /**
+     * Mostrar formulario de creación.
+     */
     public function create()
     {
+        Gate::authorize('create', Aprendiz::class);
+
         $aprendiz = new Aprendiz();
 
         return view('aprendices.create', compact('aprendiz'));
     }
 
+    /**
+     * Guardar un nuevo aprendiz.
+     */
     public function store(StoreUpdateAprendizRequest $request)
     {
+        Gate::authorize('create', Aprendiz::class);
+
         Aprendiz::create($request->validated());
 
         return redirect()
@@ -42,32 +61,51 @@ class AprendizController extends Controller
             ->with('ok', 'Aprendiz registrado correctamente.');
     }
 
-    public function show($id)
+    /**
+     * Mostrar detalle de un aprendiz.
+     * La vista de detalle todavía no está implementada.
+     */
+    public function show(Aprendiz $aprendiz)
     {
+        Gate::authorize('view', $aprendiz);
+
         abort(404);
     }
 
-    public function edit(Aprendiz $aprendice)
+    /**
+     * Mostrar formulario de edición.
+     */
+    public function edit(Aprendiz $aprendiz)
     {
-        $aprendiz = $aprendice;
+        Gate::authorize('update', $aprendiz);
 
         return view('aprendices.edit', compact('aprendiz'));
     }
 
+    /**
+     * Actualizar un aprendiz.
+     */
     public function update(
         StoreUpdateAprendizRequest $request,
-        Aprendiz $aprendice
+        Aprendiz $aprendiz
     ) {
-        $aprendice->update($request->validated());
+        Gate::authorize('update', $aprendiz);
+
+        $aprendiz->update($request->validated());
 
         return redirect()
             ->route('aprendices.index')
             ->with('ok', 'Aprendiz actualizado correctamente.');
     }
 
-    public function destroy(Aprendiz $aprendice)
+    /**
+     * Eliminar un aprendiz.
+     */
+    public function destroy(Aprendiz $aprendiz)
     {
-        $aprendice->delete();
+        Gate::authorize('delete', $aprendiz);
+
+        $aprendiz->delete();
 
         return redirect()
             ->route('aprendices.index')

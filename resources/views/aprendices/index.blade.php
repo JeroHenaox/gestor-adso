@@ -17,11 +17,15 @@
                 </p>
             </div>
 
-            <a class="button" href="{{ route('aprendices.create') }}">
-                + Registrar aprendiz
-            </a>
+            {{-- Botón disponible para admin e instructor --}}
+            @can('create', App\Models\Aprendiz::class)
+                <a class="button" href="{{ route('aprendices.create') }}">
+                    + Registrar aprendiz
+                </a>
+            @endcan
         </div>
 
+        {{-- Buscador disponible para todos los perfiles --}}
         <form action="{{ route('aprendices.index') }}" method="GET" class="search-form">
             <input
                 type="search"
@@ -57,7 +61,14 @@
                             <th>Documento</th>
                             <th>Correo electrónico</th>
                             <th>Ficha</th>
-                            <th>Acciones</th>
+
+                            {{-- Solo los perfiles con permisos de gestión --}}
+                            @if (
+                                auth()->user()->isRole('admin') ||
+                                auth()->user()->isRole('instructor')
+                            )
+                                <th>Acciones</th>
+                            @endif
                         </tr>
                     </thead>
 
@@ -70,28 +81,39 @@
                                 <td>{{ $aprendiz->correo }}</td>
                                 <td>{{ $aprendiz->ficha_id ?? 'Sin ficha' }}</td>
 
-                                <td>
-                                    <a
-                                        class="button button-secondary"
-                                        href="{{ route('aprendices.edit', $aprendiz) }}"
-                                    >
-                                        Editar
-                                    </a>
+                                @if (
+                                    auth()->user()->isRole('admin') ||
+                                    auth()->user()->isRole('instructor')
+                                )
+                                    <td>
+                                        {{-- Permiso para editar --}}
+                                        @can('update', $aprendiz)
+                                            <a
+                                                class="button button-secondary"
+                                                href="{{ route('aprendices.edit', $aprendiz) }}"
+                                            >
+                                                Editar
+                                            </a>
+                                        @endcan
 
-                                    <form
-                                        action="{{ route('aprendices.destroy', $aprendiz) }}"
-                                        method="POST"
-                                        style="display: inline;"
-                                        onsubmit="return confirm('¿Estás seguro de eliminar este aprendiz?');"
-                                    >
-                                        @csrf
-                                        @method('DELETE')
+                                        {{-- Permiso exclusivo de administrador --}}
+                                        @can('delete', $aprendiz)
+                                            <form
+                                                action="{{ route('aprendices.destroy', $aprendiz) }}"
+                                                method="POST"
+                                                style="display: inline;"
+                                                onsubmit="return confirm('¿Estás seguro de eliminar este aprendiz?');"
+                                            >
+                                                @csrf
+                                                @method('DELETE')
 
-                                        <button class="button" type="submit">
-                                            Eliminar
-                                        </button>
-                                    </form>
-                                </td>
+                                                <button class="button" type="submit">
+                                                    Eliminar
+                                                </button>
+                                            </form>
+                                        @endcan
+                                    </td>
+                                @endif
                             </tr>
                         @endforeach
                     </tbody>
@@ -113,7 +135,10 @@
                 </p>
 
                 @if (!empty($buscar))
-                    <a class="button button-secondary" href="{{ route('aprendices.index') }}">
+                    <a
+                        class="button button-secondary"
+                        href="{{ route('aprendices.index') }}"
+                    >
                         Ver todos los aprendices
                     </a>
                 @endif

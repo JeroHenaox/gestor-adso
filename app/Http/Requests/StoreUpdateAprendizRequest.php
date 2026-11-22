@@ -2,23 +2,38 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Aprendiz;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class StoreUpdateAprendizRequest extends FormRequest
 {
+    /**
+     * Verificar que el usuario tenga permiso
+     * para crear o actualizar aprendices.
+     */
     public function authorize(): bool
     {
-        return true;
+        $aprendiz = $this->route('aprendiz');
+
+        if ($aprendiz instanceof Aprendiz) {
+            return Gate::allows('update', $aprendiz);
+        }
+
+        return Gate::allows('create', Aprendiz::class);
     }
 
+    /**
+     * Reglas de validación para crear y editar.
+     */
     public function rules(): array
     {
-        $aprendiz = $this->route('aprendice');
+        $aprendiz = $this->route('aprendiz');
 
-        $id = $aprendiz instanceof \App\Models\Aprendiz
+        $id = $aprendiz instanceof Aprendiz
             ? $aprendiz->id
-            : $aprendiz;
+            : null;
 
         return [
             'nombre' => [
@@ -48,6 +63,9 @@ class StoreUpdateAprendizRequest extends FormRequest
         ];
     }
 
+    /**
+     * Mensajes personalizados de validación.
+     */
     public function messages(): array
     {
         return [
