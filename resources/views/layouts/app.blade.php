@@ -205,6 +205,47 @@
             border-color: #2563eb;
         }
 
+        .search-form select,
+        .field select {
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+            font-family: inherit;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .field select {
+            display: block;
+            width: 100%;
+            font-size: 15px;
+        }
+
+        .search-form select:focus,
+        .field select:focus {
+            outline: 2px solid #bfdbfe;
+            border-color: #2563eb;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #eaf0ff;
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .button-danger {
+            background: #dc2626;
+        }
+
+        .button-danger:hover {
+            background: #b91c1c;
+        }
+
         .search-results {
             margin: 0 0 16px;
             color: #64748b;
@@ -332,6 +373,15 @@
             margin-bottom: 20px;
         }
 
+        .flash-error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            border-radius: 9px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+        }
+
         .error-box {
             background: #fef2f2;
             color: #991b1b;
@@ -440,6 +490,12 @@
                             Registrar aprendiz
                         </a>
                     @endcan
+
+                    @can('manage-users')
+                        <a href="{{ route('admin.users.index') }}">
+                            Usuarios
+                        </a>
+                    @endcan
                 @endauth
             </nav>
 
@@ -448,6 +504,10 @@
                     <span>
                         Hola, {{ auth()->user()->name }}
                     </span>
+
+                    <a href="{{ route('profile.edit') }}">
+                        Mi perfil
+                    </a>
 
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -475,6 +535,12 @@
         @if (session('ok'))
             <div class="flash">
                 ✓ {{ session('ok') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="flash-error">
+                ✕ {{ session('error') }}
             </div>
         @endif
 

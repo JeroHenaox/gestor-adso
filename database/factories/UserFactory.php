@@ -35,6 +35,30 @@ class UserFactory extends Factory
     }
 
     /**
+     * Usuario con rol administrador.
+     */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => 'admin']);
+    }
+
+    /**
+     * Usuario con rol instructor.
+     */
+    public function instructor(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => 'instructor']);
+    }
+
+    /**
+     * Usuario con rol aprendiz.
+     */
+    public function aprendiz(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => 'aprendiz']);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

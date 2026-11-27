@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AprendizController;
 use App\Http\Controllers\ProfileController;
 use App\Models\Aprendiz;
@@ -71,6 +72,15 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('can:delete,aprendiz')
         ->name('aprendices.destroy');
 });
+
+// Administración de usuarios (Semana 7): solo quien pase el Gate manage-users
+Route::middleware(['auth', 'can:manage-users'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::resource('users', UserController::class)
+            ->except('show');
+    });
 
 // Perfil del usuario autenticado
 Route::middleware(['auth'])->group(function () {

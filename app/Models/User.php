@@ -55,4 +55,28 @@ class User extends Authenticatable
     {
         return $this->role === $role;
     }
+
+    /**
+     * Verifica si el usuario es administrador.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->isRole('admin');
+    }
+
+    /**
+     * Verifica si el usuario es instructor.
+     */
+    public function isInstructor(): bool
+    {
+        return $this->isRole('instructor');
+    }
+
+    /**
+     * Verifica si el usuario es aprendiz.
+     */
+    public function isAprendiz(): bool
+    {
+        return $this->isRole('aprendiz');
+    }
 }

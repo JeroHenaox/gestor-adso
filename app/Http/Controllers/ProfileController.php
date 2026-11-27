@@ -42,11 +42,19 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $request->user();
+
+        // Semana 7: el administrador activo no puede eliminarse desde el perfil
+        if ($user->isAdmin()) {
+            return Redirect::route('profile.edit')->withErrors(
+                ['password' => 'Un administrador no puede eliminar su propia cuenta.'],
+                'userDeletion'
+            );
+        }
+
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);
-
-        $user = $request->user();
 
         Auth::logout();
 
